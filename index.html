@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket store demo</title>
+<meta name="claude:search" content="A demo online shop for cricket gear in Hong Kong, with bats, balls, pads, gloves, helmets, clothing and bags priced in HKD. Shoppers browse categories, open product pages, add to a cart and walk through a mock checkout with FPS, PayMe, Octopus, Alipay HK and card options. Green pitch and red ball colours with drawn product pictures, WhatsApp order buttons and an Instagram strip. An e-commerce storefront prototype with an English and Traditional Chinese toggle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop with a sporting, outdoor feel, confident and clean
+   IDEA a club pavilion shop: pitch green boards, willow wood, red leather ball
+   PICTURE drawn hero of bat, ball and stumps on the pitch at dusk with a harbour skyline; each product drawn as its own object
+   COLOUR white ground, pitch green #0d4a2c fields, willow #e7cf9c support, ball red #c4122f accent; night #0b1510
+   TYPE Barlow Condensed 700 for display, Barlow for text, Noto Sans TC for Chinese
+   LAYOUT laptop: header, hero scene full width with title in its sky corner, then category row and product grid; phone: stacked title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#10201a,#eef3ee);--soft:light-dark(#4b5d55,#a9bab1);--line:light-dark(#dfe5e1,#23352c);--card:light-dark(#f4f6f3,#122019);--green:#0d4a2c;--green2:light-dark(#0d4a2c,#1d6b44);--willow:#e7cf9c;--red:#c4122f;--wa:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+:lang(zh-Hant) body,body.zh{font-family:"Noto Sans TC",Barlow,system-ui,sans-serif}
+a{color:inherit}
+img,svg{max-width:100%}
+h1,h2,h3{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px)}
+h3{font-size:22px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.logo svg{width:34px;height:34px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav a{text-decoration:none;padding:8px 10px;border-radius:6px;font-weight:500;white-space:nowrap}
+.nav a:hover,.nav a.on{background:rgba(255,255,255,.14)}
+.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:0;font:600 16px Barlow,"Noto Sans TC",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbf3f;outline-offset:2px}
+.red{background:var(--red);color:#fff}.red:hover{background:#a30e26}
+.wa{background:var(--wa);color:#fff}.wa:hover{background:#17804a}
+.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.icon{min-width:44px;padding:0 12px;background:rgba(255,255,255,.12);color:#fff}
+.count{background:var(--red);color:#fff;border-radius:99px;font-size:13px;padding:0 7px;min-width:22px}
+.hero{position:relative;background:var(--green);color:#fff;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.heroin{position:relative;max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(220px,30vw,330px)}
+.heroin p{font-size:18px;max-width:34em;margin:14px 0 22px;color:#f1f6f2}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.cats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.cat{display:grid;justify-items:center;gap:6px;padding:14px 8px;border-radius:10px;background:var(--card);text-decoration:none;font-weight:600;text-align:center}
+.cat:hover{outline:2px solid var(--green2)}
+.cat svg{width:64px;height:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.prod{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.prod .pic{display:block;background:var(--card);aspect-ratio:1/1;padding:10%}
+.prod .info{padding:12px 14px 14px;display:grid;gap:4px;flex:1;align-content:start}
+.prod .name{font-weight:600;text-decoration:none}
+.price{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.was{color:var(--soft);text-decoration:line-through;font-size:15px;margin-left:6px}
+.tag{display:inline-block;background:var(--willow);color:#3a2a08;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;justify-self:start}
+.muted{color:var(--soft)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+select,input[type=text],input[type=tel],input[type=email],input[type=search],textarea{font:16px Barlow,"Noto Sans TC",sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.waband{background:var(--wa);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.phone{background:#e9efe7;border-radius:22px;padding:16px;color:#10201a;max-width:380px;justify-self:center;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.msg{background:#fff;border-radius:10px;padding:8px 12px;margin:8px 0;max-width:85%;font-size:15px}
+.msg.me{background:#d6f5c9;margin-left:auto}
+.ig{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ig a{aspect-ratio:1/1;border-radius:8px;display:block;padding:14%}
+.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.perks div{border-top:3px solid var(--green2);padding-top:10px}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.big{background:var(--card);border-radius:16px;padding:12%;aspect-ratio:1/1}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.opt{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Barlow,sans-serif;cursor:pointer}
+.opt.on{border-color:var(--green2);background:var(--green2);color:#fff}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:8px}
+.qty button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+.qty span{min-width:28px;text-align:center;font-weight:600}
+.lines{display:grid;gap:12px}
+.line{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
+.line .pic{background:var(--card);border-radius:8px;padding:8px}
+.sum{background:var(--card);border-radius:14px;padding:20px;display:grid;gap:10px;align-content:start;position:sticky;top:84px}
+.sum .r{display:flex;justify-content:space-between;gap:10px}
+.sum .r b,.sum .r span:last-child{white-space:nowrap}
+.co{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;display:grid;gap:12px}
+legend{font:700 22px "Barlow Condensed",sans-serif;padding:0 6px}
+label.f{display:grid;gap:4px;font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pay label{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.pay label:has(input:checked),.ship label:has(input:checked){border-color:var(--green2);box-shadow:inset 0 0 0 1.5px var(--green2)}
+.pay i{font-style:normal;font-size:12px;font-weight:700;color:#fff;border-radius:5px;padding:3px 6px;white-space:nowrap}
+.ship{display:grid;gap:10px}
+.ship label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;accent-color:var(--green2)}
+.note{font-size:14px;background:light-dark(#fff4d6,#2b2410);color:light-dark(#5a4300,#f3dd9b);border-radius:8px;padding:8px 12px}
+.err{color:var(--red);font-size:14px}
+.empty{text-align:center;padding:48px 16px;display:grid;gap:14px;justify-items:center}
+.foot{background:#0a2617;color:#d8e6dc}
+.foot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.foot a{text-decoration:none;display:block;padding:3px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;transition:transform .25s;z-index:50}
+.toast.show{transform:translateX(-50%)}
+.fab{position:fixed;right:16px;bottom:16px;z-index:30;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:900px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}.ig{grid-template-columns:repeat(3,minmax(0,1fr))}.perks,.foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}.co{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+@media(max-width:700px){.nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}.split,.pp{grid-template-columns:minmax(0,1fr)}.pay{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two{grid-template-columns:minmax(0,1fr)}.line{grid-template-columns:64px minmax(0,1fr)}.line .lp{grid-column:2}.price{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#home" id="logo"></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="tools">
+      <button class="btn icon" id="lang" aria-label="Switch language">中文</button>
+      <a class="btn icon" href="#cart" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h10.8L21 7H6.2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg><span class="count" id="count">0</span></a>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="foot band">
+  <div class="wrap cols" id="foot"></div>
+  <p class="wrap muted" style="color:#9fb7a8;font-size:14px;margin-top:28px">Demo store. Brand name, products, prices, phone number and Instagram handle are sample placeholders. No orders or payments are processed.</p>
+</footer>
+<a class="fab" id="fab" href="#" aria-label="Chat on WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ===== Swap these when the real brand is ready ===== */
+const BRAND={name:"Boundary Cricket Co.",zh:"邊界板球",wa:"85255550123",waShow:"+852 5555 0123",ig:"boundarycricket.hk",email:"hello@example.com",freeOver:800,ship:{sf:60,locker:40,pickup:0}};
+
+const T={
+ en:{home:"Home",shop:"Shop all",bats:"Bats",balls:"Balls",pads:"Pads",gloves:"Gloves",helmets:"Helmets",clothing:"Clothing",bags:"Bags",
+  heroT:"Cricket gear, delivered across Hong Kong",heroP:"Bats, balls, pads and kit for club, school and weekend players. Order online, on WhatsApp or through Instagram.",
+  shopNow:"Shop the range",orderWa:"Order on WhatsApp",add:"Add to cart",ask:"Ask on WhatsApp",cart:"Your cart",checkout:"Checkout",sub:"Subtotal",del:"Delivery",total:"Total",free:"Free",
+  empty:"Your cart is empty",keep:"Keep shopping",best:"Best sellers",byCat:"Shop by category",sort:"Sort",feat:"Featured",lo:"Price: low to high",hi:"Price: high to low",items:"items",place:"Place order",qty:"Quantity",added:"Added to cart",remove:"Remove",search:"Search gear"},
+ zh:{home:"主頁",shop:"所有產品",bats:"球棒",balls:"板球",pads:"護腿",gloves:"手套",helmets:"頭盔",clothing:"服裝",bags:"球袋",
+  heroT:"板球裝備，全港送貨",heroP:"為球會、學校及週末球員提供球棒、板球、護具及球衣。可網上、WhatsApp 或 Instagram 落單。",
+  shopNow:"選購產品",orderWa:"WhatsApp 落單",add:"加入購物車",ask:"WhatsApp 查詢",cart:"購物車",checkout:"結帳",sub:"小計",del:"運費",total:"總額",free:"免費",
+  empty:"購物車是空的",keep:"繼續購物",best:"熱賣產品",byCat:"按類別選購",sort:"排序",feat:"推介",lo:"價錢：低至高",hi:"價錢：高至低",items:"件",place:"確認訂單",qty:"數量",added:"已加入購物車",remove:"移除",search:"搜尋裝備"}};
+const CATS=["bats","balls","pads","gloves","helmets","clothing","bags"];
+const P=[
+ {id:"b1",c:"bats",n:"Grade 1 English Willow Bat",z:"一級英國柳木球棒",p:3280,w:3680,col:"#e7cf9c",t:"Best seller",o:["SH","LH","Size 6"],d:"Hand-picked Grade 1 English willow with 9 to 11 straight grains, a mid-low sweet spot and a thick edge. Knocked-in and ready to play."},
+ {id:"b2",c:"bats",n:"Kashmir Willow Practice Bat",z:"克什米爾柳木練習棒",p:780,col:"#d9b878",o:["SH","Size 5","Size 4"],d:"Tough Kashmir willow for nets, schools and tape-ball. Great first bat for juniors and new players."},
+ {id:"b3",c:"bats",n:"Junior Starter Bat",z:"兒童入門球棒",p:420,col:"#edd8ab",t:"Kids",o:["Size 3","Size 4","Size 5"],d:"Light, short-handled bat for ages 6 to 11. Comes with a grip and toe guard fitted."},
+ {id:"l1",c:"balls",n:"Match Ball, Red Leather 156g",z:"比賽用紅色皮球",p:260,col:"#c4122f",t:"Best seller",o:["Single","Box of 6"],d:"Four-piece alum-tanned leather, hand-stitched seam, for club and league matches."},
+ {id:"l2",c:"balls",n:"White Leather Ball, T20",z:"T20 白色皮球",p:280,col:"#f2f2ee",o:["Single","Box of 6"],d:"Bright white two-piece ball that keeps its colour under lights."},
+ {id:"l3",c:"balls",n:"Tennis Cricket Balls, 6 pack",z:"網球式板球（6個）",p:95,col:"#d6e14b",o:["Yellow","Orange"],d:"Heavy tennis balls for backyard, beach and tape-ball games."},
+ {id:"p1",c:"pads",n:"Lightweight Batting Pads",z:"輕量擊球護腿",p:690,w:820,col:"#ffffff",o:["Youth","Men","Large men"],d:"Cane-reinforced front, three straps and shaped knee roll, under 1.5 kg a pair."},
+ {id:"p2",c:"pads",n:"Wicketkeeping Pads",z:"捕手護腿",p:560,col:"#f4f4f0",o:["Youth","Men"],d:"Shorter and lighter for crouching and moving, with a padded instep."},
+ {id:"g1",c:"gloves",n:"Pro Batting Gloves",z:"專業擊球手套",p:480,col:"#ffffff",t:"Best seller",o:["Youth","Men","Large men"],d:"Split-finger design, sausage-roll protection and a soft leather palm."},
+ {id:"g2",c:"gloves",n:"Wicketkeeping Gloves",z:"捕手手套",p:520,col:"#f0ece2",o:["Youth","Men"],d:"Rubber-faced palm for grip, with a mesh back to keep hands cool in HK humidity."},
+ {id:"h1",c:"helmets",n:"Steel Grille Batting Helmet",z:"鋼網擊球頭盔",p:880,col:"#13305c",o:["S","M","L"],d:"Adjustable steel grille and titanium-coated visor, meets the BS7928 standard."},
+ {id:"h2",c:"helmets",n:"Junior Helmet",z:"兒童頭盔",p:520,col:"#0d4a2c",t:"Kids",o:["XS","S"],d:"Lightweight shell with a fixed grille for young players."},
+ {id:"c1",c:"clothing",n:"Classic Whites Shirt",z:"經典白色球衣",p:280,col:"#ffffff",o:["S","M","L","XL"],d:"Breathable, quick-dry cotton blend in traditional cream-white for match days."},
+ {id:"c2",c:"clothing",n:"T20 Coloured Jersey",z:"T20 彩色球衣",p:240,col:"#0d4a2c",t:"Club order",o:["S","M","L","XL"],d:"Lightweight sublimated jersey. Ask on WhatsApp about club names and numbers."},
+ {id:"s1",c:"bags",n:"Wheelie Kit Bag",z:"拉輪球具袋",p:760,col:"#1b1f24",t:"Best seller",o:["Black","Green"],d:"Holds 3 bats, pads, helmet and kit, on sturdy wheels for MTR and minibus trips."},
+ {id:"s2",c:"bags",n:"Duffle Kit Bag",z:"球具手提袋",p:420,col:"#0d4a2c",o:["Black","Green"],d:"Light duffle with a separate bat sleeve and shoe pocket."}];
+const PAY=[["fps","FPS 轉數快","#e4007f"],["payme","PayMe","#db0011"],["octo","Octopus 八達通","#f39800"],["alipay","Alipay HK","#1677ff"],["wechat","WeChat Pay HK","#07c160"],["card","Visa / Mastercard","#1a1f71"]];
+const DIST=["Central and Western","Wan Chai","Eastern","Southern","Yau Tsim Mong","Sham Shui Po","Kowloon City","Wong Tai Sin","Kwun Tong","Kwai Tsing","Tsuen Wan","Tuen Mun","Yuen Long","North","Tai Po","Sha Tin","Sai Kung","Islands"];
+
+const store=(()=>{try{return window.localStorage}catch(e){return null}})();
+const load=k=>{try{return JSON.parse(store?.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{store?.setItem(k,JSON.stringify(v))}catch(e){}};
+let lang=load("cs-lang")||"en";
+let cart=load("cs-cart")||[{id:"b1",o:"SH",q:1},{id:"l1",o:"Single",q:2}];
+let sel={};
+const t=k=>T[lang][k]||T.en[k]||k;
+const $=s=>document.querySelector(s);
+const hk=n=>"HK$"+n.toLocaleString("en-HK");
+const nm=p=>lang==="zh"?p.z:p.n;
+const find=id=>P.find(p=>p.id===id);
+const wa=txt=>"https://wa.me/"+BRAND.wa+"?text="+encodeURIComponent(txt);
+
+/* ===== Product drawings ===== */
+const shade=(c,a)=>`color-mix(in srgb, ${c}, #000 ${a}%)`;
+const ART={
+ bats:c=>`<g transform="rotate(-38 100 100)"><rect x="93" y="8" width="14" height="58" rx="6" fill="#1b1f24"/><path d="M93 20h14M93 32h14M93 44h14" stroke="#c4122f" stroke-width="3"/><path d="M80 66h40l4 120a10 10 0 0 1-10 10H86a10 10 0 0 1-10-10z" fill="${c}"/><path d="M100 66h20l4 120a10 10 0 0 1-10 10h-14z" fill="${shade(c,14)}"/><path d="M84 70l-3 112" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="82" y="120" width="36" height="22" rx="3" fill="#0d4a2c"/></g>`,
+ balls:c=>`<ellipse cx="100" cy="176" rx="56" ry="8" fill="#000" opacity=".15"/><circle cx="100" cy="100" r="66" fill="${c}"/><path d="M100 34a66 66 0 0 1 0 132z" fill="${shade(c,15)}"/><path d="M58 50c26 30 26 70 0 100M142 50c-26 30-26 70 0 100" stroke="${c==="#f2f2ee"?"#1f6d3c":"#f6efe0"}" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="76" cy="72" r="12" fill="#fff" opacity=".35"/>`,
+ pads:c=>[50,104].map(x=>`<rect x="${x}" y="18" width="48" height="164" rx="20" fill="${c}" stroke="${shade(c,20)}" stroke-width="3"/>${[0,1,2].map(i=>`<rect x="${x+8+i*12}" y="30" width="8" height="130" rx="4" fill="${shade(c,10)}"/>`).join("")}<rect x="${x-3}" y="62" width="54" height="9" fill="#0d4a2c"/><rect x="${x-3}" y="120" width="54" height="9" fill="#0d4a2c"/>`).join(""),
+ gloves:c=>`<path d="M52 98V44a12 12 0 0 1 24 0v40V30a12 12 0 0 1 24 0v54V36a12 12 0 0 1 24 0v52V56a12 12 0 0 1 24 0v70c0 34-22 56-50 56H86c-22 0-36-14-38-34L30 110a12 12 0 0 1 20-14z" fill="${c}" stroke="${shade(c,25)}" stroke-width="3"/>${[64,88,112,136].map(x=>`<path d="M${x} 46v40" stroke="${shade(c,18)}" stroke-width="3"/>`).join("")}<rect x="64" y="150" width="84" height="22" rx="6" fill="#0d4a2c"/><rect x="64" y="150" width="84" height="6" fill="#c4122f"/>`,
+ helmets:c=>`<ellipse cx="100" cy="182" rx="64" ry="7" fill="#000" opacity=".15"/><path d="M32 112a68 72 0 0 1 136 0z" fill="${c}"/><path d="M100 40a68 72 0 0 1 68 72h-30a40 60 0 0 0-38-72z" fill="${shade(c,20)}"/><path d="M26 112h150l-6 12H32z" fill="${shade(c,30)}"/><path d="M52 124v42M76 124v50M100 124v52M124 124v50M148 124v42M44 140h112M48 158h104" stroke="#9aa3ad" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="78" r="6" fill="#fff" opacity=".4"/>`,
+ clothing:c=>`<path d="M70 26l-44 22 14 40 20-8v94h80V80l20 8 14-40-44-22c-4 14-14 22-30 22s-26-8-30-22z" fill="${c}" stroke="${shade(c,22)}" stroke-width="3"/><path d="M70 26c4 14 14 22 30 22s26-8 30-22" fill="none" stroke="#c4122f" stroke-width="5"/><path d="M60 140h80" stroke="${shade(c,12)}" stroke-width="4"/>`,
+ bags:c=>`<ellipse cx="100" cy="176" rx="76" ry="8" fill="#000" opacity=".15"/><path d="M72 66c0-24 56-24 56 0" stroke="#3a3f45" stroke-width="10" fill="none"/><rect x="22" y="64" width="156" height="104" rx="22" fill="${c}"/><rect x="100" y="64" width="78" height="104" rx="22" fill="${shade(c,25)}" opacity=".5"/><path d="M30 92h140" stroke="#c4122f" stroke-width="5"/><rect x="38" y="112" width="52" height="32" rx="6" fill="${shade(c,30)}"/><circle cx="54" cy="168" r="9" fill="#555"/><circle cx="146" cy="168" r="9" fill="#555"/>`};
+const art=(c,col)=>`<svg viewBox="0 0 200 200" role="img" aria-hidden="true">${ART[c](col)}</svg>`;
+
+/* ===== Hero scene ===== */
+const scene=()=>{let s=7,r=()=>(s=s*16807%2147483647)/2147483647,tw="",x=-10;
+ while(x<1210){const w=26+r()*44,h=60+r()*170;tw+=`<rect x="${x}" y="${270-h}" width="${w}" height="${h+2}" fill="#14352a" opacity="${.55+r()*.35}"/>`;for(let y=280-h;y<260;y+=16)if(r()>.55)tw+=`<rect x="${x+6}" y="${y}" width="${w-12}" height="3" fill="#ffd97a" opacity=".5"/>`;x+=w+4}
+ return `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a2c"/><stop offset="1" stop-color="#2d7a52"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6f73"/><stop offset="1" stop-color="#1c5150"/></linearGradient></defs><rect width="1200" height="560" fill="url(#sky)"/><circle cx="1010" cy="120" r="46" fill="#f6e3b0" opacity=".9"/><path d="M0 250 C200 170 330 220 470 190 S760 150 900 210 1100 180 1200 200 V280H0z" fill="#174a36" opacity=".8"/>${tw}<rect y="268" width="1200" height="34" fill="url(#sea)"/><path d="M0 302 Q600 280 1200 302V560H0z" fill="#3c9a5f"/>${[0,1,2,3,4,5].map(i=>`<path d="M${-100+i*240} 560 L${60+i*240} 300 L${180+i*240} 300 L${40+i*240} 560z" fill="#46a868" opacity=".5"/>`).join("")}<path d="M520 560 L610 330 L760 330 L860 560z" fill="#e7cf9c"/><path d="M690 560 L685 330 L760 330 L860 560z" fill="#d6b97f"/><path d="M590 380h190M566 450h240" stroke="#fff" stroke-width="5"/>${[650,676,702].map(x=>`<rect x="${x}" y="296" width="9" height="86" rx="3" fill="#f7f1e0"/><rect x="${x+5}" y="296" width="4" height="86" fill="#d8ccb0"/>`).join("")}<rect x="646" y="292" width="34" height="6" rx="3" fill="#c4122f"/><rect x="680" y="292" width="34" height="6" rx="3" fill="#c4122f"/><g transform="rotate(28 950 420)"><rect x="940" y="250" width="20" height="80" rx="8" fill="#1b1f24"/><path d="M940 266h20M940 282h20M940 298h20" stroke="#c4122f" stroke-width="4"/><path d="M918 330h64l6 170a14 14 0 0 1-14 14h-48a14 14 0 0 1-14-14z" fill="#e7cf9c"/><path d="M950 330h32l6 170a14 14 0 0 1-14 14h-24z" fill="#cfae6c"/><rect x="922" y="400" width="56" height="28" rx="4" fill="#0d4a2c"/></g><ellipse cx="820" cy="520" rx="44" ry="8" fill="#000" opacity=".2"/><circle cx="820" cy="486" r="36" fill="#c4122f"/><path d="M820 450a36 36 0 0 1 0 72z" fill="#9c0e25"/><path d="M798 458c14 16 14 40 0 56" stroke="#f6efe0" stroke-width="3" fill="none" stroke-dasharray="4 3"/><circle cx="806" cy="472" r="7" fill="#fff" opacity=".35"/></svg>`};
+
+/* ===== Views ===== */
+const card=p=>`<article class="prod"><a class="pic" href="#p-${p.id}" aria-label="${nm(p)}">${art(p.c,p.col)}</a><div class="info">${p.t?`<span class="tag">${p.t}</span>`:""}<a class="name" href="#p-${p.id}">${nm(p)}</a><div><span class="price">${hk(p.p)}</span>${p.w?`<span class="was">${hk(p.w)}</span>`:""}</div><button class="btn red" data-add="${p.id}" style="margin-top:6px">${t("add")}</button></div></article>`;
+const catRow=()=>`<div class="cats">${CATS.map(c=>`<a class="cat" href="#shop-${c}">${art(c,{bats:"#e7cf9c",balls:"#c4122f",helmets:"#13305c",bags:"#1b1f24"}[c]||"#ffffff")}${t(c)}</a>`).join("")}</div>`;
+const igTiles=()=>P.slice(0,6).map((p,i)=>`<a href="https://instagram.com/${BRAND.ig}" style="background:${["#0d4a2c","#e7cf9c","#c4122f","#13305c","#2d7a52","#f1e6cc"][i]}" aria-label="Instagram post">${art(p.c,p.col)}</a>`).join("");
+
+const home=()=>`<section class="hero">${scene()}<div class="heroin"><h1>${t("heroT")}</h1><p>${t("heroP")}</p><div class="row"><a class="btn red" href="#shop">${t("shopNow")}</a><a class="btn wa" href="${wa("Hi "+BRAND.name+", I'd like to order some cricket gear.")}">${t("orderWa")}</a></div></div></section>
+<section class="band"><div class="wrap"><div class="head"><h2>${t("byCat")}</h2></div>${catRow()}</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>${t("best")}</h2><a href="#shop">${t("shop")} →</a></div><div class="grid">${P.filter(p=>p.t==="Best seller").map(card).join("")}</div></div></section>
+<section class="band waband"><div class="wrap split"><div><h2>Prefer to chat? Order on WhatsApp</h2><p style="font-size:18px">Send a photo or a product name, ask about bat weight or pad size, and pay by FPS or PayMe right in the chat. Club and school bulk orders welcome.</p><div class="row"><a class="btn" style="background:#fff;color:#14532d" href="${wa("Hi, I have a question about cricket gear.")}">Chat ${BRAND.waShow}</a><a class="btn ghost" href="https://wa.me/c/${BRAND.wa}">Browse WhatsApp catalogue</a></div></div><div class="phone"><b>${BRAND.name}</b><div class="msg me">Hi! Do you have the Grade 1 willow bat in short handle, around 2lb 8oz?</div><div class="msg">Yes, we have 3 in stock. HK$3,280 with free knocking-in. SF delivery tomorrow or pick up in Mong Kok.</div><div class="msg me">Great, I'll pay by FPS 👍</div></div></div></section>
+<section class="band"><div class="wrap"><div class="head"><h2>Follow us on Instagram</h2><a class="btn ghost" href="https://instagram.com/${BRAND.ig}">@${BRAND.ig}</a></div><div class="ig">${igTiles()}</div><p class="muted">New stock, match-day kit and Instagram Shop tags. Tap a post to buy.</p></div></section>
+<section class="band" style="background:var(--card)"><div class="wrap perks"><div><h3>Delivery across HK</h3><p class="muted">SF Express to your door or an SF Locker. Free over ${hk(BRAND.freeOver)}.</p></div><div><h3>Local payments</h3><p class="muted">FPS, PayMe, Octopus, Alipay HK, WeChat Pay and cards.</p></div><div><h3>Bat knocking-in</h3><p class="muted">Free on English willow bats, ready to play in 5 to 7 days.</p></div><div><h3>Club and school orders</h3><p class="muted">Team pricing and custom jerseys. Message us on WhatsApp.</p></div></div></section>`;
+
+const shop=(c,q,sort)=>{let list=P.filter(p=>(!c||p.c===c)&&(!q||(p.n+p.z).toLowerCase().includes(q.toLowerCase())));
+ if(sort==="lo")list.sort((a,b)=>a.p-b.p);if(sort==="hi")list.sort((a,b)=>b.p-a.p);
+ return `<section class="band"><div class="wrap"><div class="head"><div><h1>${c?t(c):t("shop")}</h1><p class="muted" style="margin:6px 0 0">${list.length} ${t("items")}</p></div><div class="row" style="width:min(100%,460px)"><input type="search" id="q" placeholder="${t("search")}" value="${(q||"").replace(/"/g,"&quot;")}" style="flex:1 1 180px"><select id="sort" style="flex:0 1 190px" aria-label="${t("sort")}"><option value="">${t("feat")}</option><option value="lo" ${sort==="lo"?"selected":""}>${t("lo")}</option><option value="hi" ${sort==="hi"?"selected":""}>${t("hi")}</option></select></div></div>
+ <div class="opts">${["",...CATS].map(k=>`<a class="opt ${k===(c||"")?"on":""}" style="display:inline-flex;align-items:center;text-decoration:none" href="#shop${k?"-"+k:""}">${k?t(k):t("shop")}</a>`).join("")}</div>
+ ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No gear matches that search</h3><a class="btn ghost" href="#shop">Clear search</a></div>`}</div></section>`};
+
+const product=p=>{const o=sel[p.id]||(sel[p.id]={o:p.o[0],q:1});const rel=P.filter(x=>x.c===p.c&&x.id!==p.id).slice(0,3);
+ return `<section class="band"><div class="wrap"><p class="muted" style="margin:0 0 14px"><a href="#shop">${t("shop")}</a> / <a href="#shop-${p.c}">${t(p.c)}</a></p><div class="pp"><div class="big">${art(p.c,p.col)}</div><div>${p.t?`<span class="tag">${p.t}</span>`:""}<h1 style="margin-top:8px">${nm(p)}</h1><p class="muted" style="margin:4px 0">${lang==="zh"?p.n:p.z}</p><p><span class="price" style="font-size:34px">${hk(p.p)}</span>${p.w?`<span class="was">${hk(p.w)}</span>`:""}</p><p>${p.d}</p>
+ <b>Option</b><div class="opts">${p.o.map(v=>`<button class="opt ${v===o.o?"on":""}" data-opt="${v}">${v}</button>`).join("")}</div>
+ <b>${t("qty")}</b><div style="margin:6px 0 18px"><div class="qty"><button data-q="-1" aria-label="Less">−</button><span>${o.q}</span><button data-q="1" aria-label="More">+</button></div></div>
+ <div class="row"><button class="btn red" data-add="${p.id}" style="flex:1 1 200px">${t("add")} · ${hk(p.p*o.q)}</button><a class="btn wa" style="flex:1 1 200px" href="${wa(`Hi, I'm interested in: ${p.n} (${o.o}) x${o.q}, ${hk(p.p)} each. Is it in stock?`)}">${t("ask")}</a></div>
+ <p class="muted" style="font-size:14px">In stock. SF Express next working day, free over ${hk(BRAND.freeOver)}. Pick up in Mong Kok also available.</p></div></div>
+ ${rel.length?`<h2 style="margin:40px 0 16px">More ${t(p.c).toLowerCase()}</h2><div class="grid">${rel.map(card).join("")}</div>`:""}</div></section>`};
+
+const totals=method=>{const sub=cart.reduce((s,l)=>s+find(l.id).p*l.q,0);const del=sub>=BRAND.freeOver||!sub?0:BRAND.ship[method||"sf"];return{sub,del,tot:sub+del}};
+const sumBox=(method,btn)=>{const x=totals(method);return `<aside class="sum"><h3>${t("total")}</h3><div class="r"><span>${t("sub")}</span><span>${hk(x.sub)}</span></div><div class="r"><span>${t("del")}</span><span>${x.del?hk(x.del):t("free")}</span></div>${x.sub<BRAND.freeOver?`<div class="note">Add ${hk(BRAND.freeOver-x.sub)} more for free delivery</div>`:""}<div class="r" style="font-size:20px;border-top:1px solid var(--line);padding-top:10px"><b>${t("total")}</b><b>${hk(x.tot)}</b></div>${btn}</aside>`};
+const cartView=()=>!cart.length?`<section class="band"><div class="wrap empty"><h1>${t("empty")}</h1><a class="btn red" href="#shop">${t("keep")}</a></div></section>`:
+ `<section class="band"><div class="wrap co"><div><h1 style="margin-bottom:18px">${t("cart")}</h1><div class="lines">${cart.map((l,i)=>{const p=find(l.id);return `<div class="line"><a class="pic" href="#p-${p.id}">${art(p.c,p.col)}</a><div><a class="name" href="#p-${p.id}" style="font-weight:600;text-decoration:none">${nm(p)}</a><div class="muted">${l.o} · ${hk(p.p)}</div><div class="row" style="margin-top:6px;align-items:center"><div class="qty"><button data-lq="${i}" data-d="-1" aria-label="Less">−</button><span>${l.q}</span><button data-lq="${i}" data-d="1" aria-label="More">+</button></div><button class="btn" style="background:none;color:var(--soft);padding:0 8px" data-rm="${i}">${t("remove")}</button></div></div><div class="lp price">${hk(p.p*l.q)}</div></div>`}).join("")}</div><p><a href="#shop">← ${t("keep")}</a></p></div>${sumBox("sf",`<a class="btn red" href="#checkout">${t("checkout")}</a><a class="btn wa" href="${wa("Hi, I'd like to order:\n"+cart.map(l=>`- ${find(l.id).n} (${l.o}) x${l.q}`).join("\n"))}">${t("orderWa")}</a>`)}</div></section>`;
+
+let ship="sf";
+const checkout=()=>!cart.length?cartView():`<section class="band"><form class="wrap co" id="co" novalidate><div><h1 style="margin-bottom:6px">${t("checkout")}</h1><p class="note">Demo checkout. No payment is taken and no order is sent.</p>
+ <fieldset><legend>Contact</legend><div class="two"><label class="f">Name<input type="text" id="cn" autocomplete="name" required></label><label class="f">Mobile (+852)<input type="tel" id="cp" inputmode="tel" placeholder="5123 4567" required></label></div><label class="f">Email<input type="email" id="ce" autocomplete="email"></label></fieldset>
+ <fieldset><legend>${t("del")}</legend><div class="ship">${[["sf","SF Express, home or office","Next working day",BRAND.ship.sf],["locker","SF Locker or SF Store pick-up","1 to 2 working days",BRAND.ship.locker],["pickup","Pick up in Mong Kok","Same day after 3pm",0]].map(([v,a,b,c])=>`<label><input type="radio" name="ship" value="${v}" ${ship===v?"checked":""}><span><b>${a}</b><br><span class="muted">${b}</span></span><span class="price" style="font-size:18px">${c&&totals().sub<BRAND.freeOver?hk(c):t("free")}</span></label>`).join("")}</div>
+ <div id="addr" ${ship==="pickup"?"hidden":""} style="display:grid;gap:12px"><label class="f">District<select id="cd"><option value="">Choose district</option>${DIST.map(d=>`<option>${d}</option>`).join("")}</select></label><label class="f">${ship==="locker"?"SF Locker or Store code":"Address (flat, floor, building, street)"}<input type="text" id="ca"></label></div></fieldset>
+ <fieldset><legend>Payment</legend><div class="pay">${PAY.map(([v,n,c],i)=>`<label><input type="radio" name="pay" value="${v}" ${i?"":"checked"}><i style="background:${c}">${v.toUpperCase()}</i>${n}</label>`).join("")}</div><p class="muted" style="margin:0;font-size:14px">FPS and PayMe show a QR code after you place the order. Cards go through a secure payment page.</p></fieldset>
+ <p class="err" id="err" hidden></p></div>${sumBox(ship,`<button class="btn red" type="submit">${t("place")}</button>`)}</form></section>`;
+
+const done=o=>`<section class="band"><div class="wrap empty" style="max-width:640px"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#1f9d55" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3 3 7-7"/></svg><h1>Thank you, ${o.name.replace(/[<>&"]/g,"")}!</h1><p>Demo order <b>${o.no}</b> for <b>${hk(o.tot)}</b> by ${o.pay}. In the real store this screen would show the payment QR code or card form, and we'd confirm on WhatsApp.</p><div class="row" style="justify-content:center"><a class="btn wa" href="${wa(`Hi, I just placed order ${o.no} (${hk(o.tot)}). Please confirm.`)}">Send order to WhatsApp</a><a class="btn ghost" href="#home">Back to home</a></div></div></section>`;
+
+/* ===== Router and render ===== */
+let q="",sort="",last=null;
+const render=()=>{const h=(location.hash||"#home").slice(1);document.documentElement.lang=lang==="zh"?"zh-Hant":"en";document.body.classList.toggle("zh",lang==="zh");
+ $("#logo").innerHTML=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#c4122f"/><path d="M8 10c8 6 8 14 0 20M32 10c-8 6-8 14 0 20" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 2"/></svg>${lang==="zh"?BRAND.zh:BRAND.name}`;
+ const cur=h.startsWith("shop-")?h.slice(5):h.startsWith("p-")?find(h.slice(2))?.c:h;
+ $("#nav").innerHTML=[["home","home"],["shop","shop"],...CATS.map(c=>["shop-"+c,c])].map(([r,k])=>`<a href="#${r}" class="${cur===k||(r==="shop"&&h==="shop")?"on":""}">${t(k)}</a>`).join("");
+ $("#lang").textContent=lang==="zh"?"EN":"中文";
+ $("#count").textContent=cart.reduce((s,l)=>s+l.q,0);
+ $("#fab").href=wa("Hi "+BRAND.name+"!");
+ let v;if(h==="shop")v=shop("",q,sort);else if(h.startsWith("shop-")&&CATS.includes(h.slice(5)))v=shop(h.slice(5),q,sort);else if(h.startsWith("p-")&&find(h.slice(2)))v=product(find(h.slice(2)));else if(h==="cart")v=cartView();else if(h==="checkout")v=checkout();else if(h==="done"&&last)v=done(last);else v=home();
+ $("#app").innerHTML=v;
+ $("#foot").innerHTML=`<div><b style="font:700 24px 'Barlow Condensed'">${BRAND.name}</b><p>Cricket gear for Hong Kong players.</p></div><div><b>Shop</b>${CATS.map(c=>`<a href="#shop-${c}">${t(c)}</a>`).join("")}</div><div><b>Help</b><a href="#checkout">Delivery and payment</a><a href="#cart">${t("cart")}</a><a href="${wa("Hi, I need help with an order.")}">Returns and exchanges</a></div><div><b>Contact</b><a href="${wa("Hi!")}">WhatsApp ${BRAND.waShow}</a><a href="https://instagram.com/${BRAND.ig}">Instagram @${BRAND.ig}</a><span>${BRAND.email}</span><p>Pick-up: Mong Kok, Kowloon</p></div>`;
+ save("cs-cart",cart);};
+const toast=m=>{const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1800)};
+const addToCart=id=>{const p=find(id),o=sel[id]||{o:p.o[0],q:1};const l=cart.find(x=>x.id===id&&x.o===o.o);if(l)l.q+=o.q;else cart.push({id,o:o.o,q:o.q});toast(t("added")+": "+nm(p));render()};
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const h=location.hash.slice(1);
+ if(b.id==="lang"){lang=lang==="zh"?"en":"zh";save("cs-lang",lang);render();return}
+ if(b.dataset.add){addToCart(b.dataset.add);return}
+ if(b.dataset.opt){sel[h.slice(2)].o=b.dataset.opt;render();return}
+ if(b.dataset.q){const o=sel[h.slice(2)];o.q=Math.max(1,Math.min(20,o.q+ +b.dataset.q));render();return}
+ if(b.dataset.lq){const l=cart[+b.dataset.lq];l.q+= +b.dataset.d;if(l.q<1)cart.splice(+b.dataset.lq,1);render();return}
+ if(b.dataset.rm){cart.splice(+b.dataset.rm,1);render();return}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{if(e.target.id==="sort"){sort=e.target.value;render()}
+ if(e.target.name==="ship"){const keep=["cn","cp","ce","cd","ca"].map(i=>$("#"+i)?.value);ship=e.target.value;render();["cn","cp","ce","cd","ca"].forEach((i,k)=>{const n=$("#"+i);if(n&&keep[k]!=null)n.value=keep[k]})}});
+document.addEventListener("submit",e=>{if(e.target.id!=="co")return;e.preventDefault();const g=i=>$("#"+i)?.value.trim()||"";const err=$("#err");const probs=[];
+ if(!g("cn"))probs.push("your name");if(!/^[2-9]\d{3}\s?\d{4}$/.test(g("cp")))probs.push("an 8-digit HK mobile number");if(ship!=="pickup"&&(!g("cd")||!g("ca")))probs.push("district and address");
+ if(probs.length){err.hidden=false;err.textContent="Please add "+probs.join(", ")+".";return}
+ const x=totals(ship),pay=PAY.find(p=>p[0]===document.querySelector("input[name=pay]:checked").value)[1];
+ last={name:g("cn"),no:"BC-"+String(Date.now()).slice(-6),tot:x.tot,pay};cart=[];location.hash="done";render()});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
